@@ -57,7 +57,7 @@ void loop() {
       
       if(smiley == 3){
 
-        drawFace();
+        drawSmiley();
         smiley = 0;
       }else{
 
@@ -71,7 +71,7 @@ void loop() {
   sevseg.refreshDisplay();
 }
 
-void drawFace(){
+void drawSmiley(){
   u8g2.firstPage();
   do {
     u8g2.drawCircle(64, 32, 31);
