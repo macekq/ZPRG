@@ -1,0 +1,98 @@
+package com.example.demo;
+
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class HelloController {
+    private final String cestaKeSlozce = "C:\\Users\\l.macura.st\\Desktop\\03-12-26-ukol";
+
+    @FXML private MenuItem SaveAsButton;
+    @FXML private MenuItem SaveButton;
+    @FXML private Label charCountLabel;
+    @FXML private Label charCountNoSpacesLabel;
+    @FXML private Label lineCountLabel;
+    @FXML private MenuBar menuBar;
+    @FXML private TextArea textArea;
+    @FXML private Label wordCountLabel;
+
+    private void zapisDoSouboru(Path soubor, String textKulozeni) {
+        try {
+            Path slozka = soubor.getParent();
+            if (slozka != null) {
+                Files.createDirectories(slozka);
+            }
+            Files.writeString(soubor, textKulozeni);
+        } catch (IOException e) {
+            new Alert(Alert.AlertType.ERROR,
+                    "Soubor se nepodařilo uložit: " + e.getMessage()).showAndWait();
+        }
+    }
+
+    private FileChooser vytvorChooser(String titulek) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(titulek);
+        chooser.setInitialDirectory(new File(System.getProperty("user.home")));
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Textové soubory", "*.txt"));
+        return chooser;
+    }
+
+    static int pocetSlov(String text) {
+        if (text == null || text.isBlank()) return 0;
+        return text.strip().split("\\s+").length;
+    }
+
+    private void zpracujVlozenaData() {
+        String text = textArea.getText();
+        int pocetMezer = 0;
+        int pocetRadku = text.isEmpty() ? 0 : 1;
+
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) == ' ') pocetMezer++;
+            if (text.charAt(i) == '\n') pocetRadku++;
+        }
+
+        charCountLabel.setText("pocet znaku: " + text.length());
+        lineCountLabel.setText("pocet radku: " + pocetRadku);
+        charCountNoSpacesLabel.setText("pocet mezer: " + pocetMezer);
+        wordCountLabel.setText("pocet slov: " + pocetSlov(text));
+    }
+
+    @FXML
+    void OnCloseApp(ActionEvent event) {
+        Platform.exit();
+    }
+
+    @FXML
+    void OnOpenFile(ActionEvent event) {
+
+    }
+
+    @FXML
+    void OnSaveFile(ActionEvent event) {
+        zpracujVlozenaData();
+        zapisDoSouboru(Path.of(cestaKeSlozce, "soubor.txt"), textArea.getText());
+    }
+
+    @FXML
+    void OnSaveFileAs(ActionEvent event) {
+        zpracujVlozenaData();
+
+        Window okno = menuBar.getScene().getWindow();
+        FileChooser chooser = vytvorChooser("ulozit soubor");
+        chooser.setInitialFileName("soubor.txt");
+
+        File soubor = chooser.showSaveDialog(okno);
+
+        zapisDoSouboru(soubor.toPath(), textArea.getText());
+    }
+}
