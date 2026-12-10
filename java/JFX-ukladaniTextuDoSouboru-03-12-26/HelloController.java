@@ -14,6 +14,7 @@ import java.nio.file.Path;
 
 public class HelloController {
     private final String cestaKeSlozce = "C:\\Users\\l.macura.st\\Desktop\\03-12-26-ukol";
+    private String filePath = "";
 
     @FXML private MenuItem SaveAsButton;
     @FXML private MenuItem SaveButton;
@@ -41,8 +42,6 @@ public class HelloController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(titulek);
         chooser.setInitialDirectory(new File(System.getProperty("user.home")));
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Textové soubory", "*.txt"));
         return chooser;
     }
 
@@ -51,7 +50,7 @@ public class HelloController {
         return text.strip().split("\\s+").length;
     }
 
-    private void zpracujVlozenaData() {
+    private boolean zpracujVlozenaData() {
         String text = textArea.getText();
         int pocetMezer = 0;
         int pocetRadku = text.isEmpty() ? 0 : 1;
@@ -65,6 +64,8 @@ public class HelloController {
         lineCountLabel.setText("pocet radku: " + pocetRadku);
         charCountNoSpacesLabel.setText("pocet mezer: " + pocetMezer);
         wordCountLabel.setText("pocet slov: " + pocetSlov(text));
+
+        return text.isEmpty() ? true : false;
     }
 
     @FXML
@@ -75,12 +76,38 @@ public class HelloController {
     @FXML
     void OnOpenFile(ActionEvent event) {
 
+        Window okno = menuBar.getScene().getWindow();
+        FileChooser chooser = vytvorChooser("vybrat soubor");
+        chooser.setInitialFileName("vyberte soubor");
+
+        File soubor = chooser.showOpenDialog(okno);
+        System.out.println(soubor.getAbsolutePath());
+
+        if(soubor == null) {
+            System.err.println(soubor.getAbsolutePath() + " je null");
+        }else{
+
+            try {
+                String obsah = Files.readString(soubor.toPath());
+                System.out.println(obsah);
+
+                textArea.setText(obsah);
+
+                this.filePath = soubor.getAbsolutePath();
+            } catch (IOException e) {
+                System.err.println(e + " | " + e.getMessage());
+            }
+        }
     }
 
     @FXML
     void OnSaveFile(ActionEvent event) {
         zpracujVlozenaData();
-        zapisDoSouboru(Path.of(cestaKeSlozce, "soubor.txt"), textArea.getText());
+        if(this.filePath == "") {
+            zapisDoSouboru(Path.of(cestaKeSlozce, "soubor.txt"), textArea.getText());
+        }else{
+            zapisDoSouboru(Path.of(this.filePath), textArea.getText());
+        }
     }
 
     @FXML
