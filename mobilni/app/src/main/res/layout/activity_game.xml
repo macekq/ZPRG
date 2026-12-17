@@ -15,13 +15,19 @@
         app:navigationContentDescription="@string/navigate_back"
         app:navigationIcon="?attr/homeAsUpIndicator" />
 
-    <!-- Zástupný obsah – sem přijde herní plocha sudoku. -->
-    <TextView
-        android:id="@+id/placeholder"
+    <!-- Herní plocha sudoku -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:padding="24dp"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        tools:text="Tady bude herní plocha." />
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <GridLayout
+            android:id="@+id/grid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="#000000"
+            android:columnCount="9"
+            android:rowCount="9" />
+    </FrameLayout>
 </LinearLayout>
