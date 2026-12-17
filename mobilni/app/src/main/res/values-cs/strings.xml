@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Sudoku</string>
+
+    <!-- Úvod -->
+    <string name="home_greeting">Ahoj, %1$s!</string>
+    <string name="home_greeting_no_nick">Ahoj, hráči!</string>
+    <string name="home_subtitle">Připraven na hádanku?</string>
+    <string name="home_choose_difficulty">Vyber obtížnost</string>
+    <string name="home_play">Hrát</string>
+    <string name="home_settings">Nastavení</string>
+    <string name="home_avatar_description">Profilová fotka, otevře nastavení</string>
+
+    <!-- Obtížnost -->
+    <string name="difficulty_easy">Lehká</string>
+    <string name="difficulty_medium">Střední</string>
+    <string name="difficulty_hard">Těžká</string>
+
+    <!-- Nastavení -->
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_change_photo">Změnit fotku</string>
+    <string name="settings_remove_photo">Odebrat</string>
+    <string name="settings_nick">Přezdívka</string>
+    <string name="settings_nick_empty">Zadej přezdívku</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_system">Podle systému</string>
+    <string name="settings_save">Uložit</string>
+    <string name="settings_saved">Nastavení uloženo</string>
+    <string name="settings_photo_error">Obrázek se nepodařilo načíst</string>
+
+    <!-- Hra -->
+    <string name="game_title">Hra – %1$s</string>
+    <string name="game_placeholder">Tady bude herní plocha.\nPředvyplněných čísel: %1$d</string>
+
+    <string name="navigate_back">Zpět</string>
+</resources>

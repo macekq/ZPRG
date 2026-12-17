@@ -1,3 +1,36 @@
 <resources>
-    <string name="app_name">sudoku_skola</string>
+    <string name="app_name">Sudoku</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hi, %1$s!</string>
+    <string name="home_greeting_no_nick">Hi, player!</string>
+    <string name="home_subtitle">Ready for a puzzle?</string>
+    <string name="home_choose_difficulty">Choose difficulty</string>
+    <string name="home_play">Play</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_avatar_description">Profile picture, opens settings</string>
+
+    <!-- Difficulty -->
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile">Profile</string>
+    <string name="settings_change_photo">Change photo</string>
+    <string name="settings_remove_photo">Remove</string>
+    <string name="settings_nick">Nickname</string>
+    <string name="settings_nick_empty">Enter a nickname</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="settings_photo_error">Could not load the picture</string>
+
+    <!-- Game -->
+    <string name="game_title">Game – %1$s</string>
+    <string name="game_placeholder">The game board will be here.\nPre-filled numbers: %1$d</string>
+
+    <string name="navigate_back">Back</string>
 </resources>

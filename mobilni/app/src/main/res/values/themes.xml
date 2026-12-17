@@ -6,4 +6,10 @@
     </style>
 
     <style name="Theme.Sudoku_skola" parent="Base.Theme.Sudoku_skola" />
+
+    <!-- Kruhový ořez profilové fotky -->
+    <style name="ShapeAppearance.Sudoku.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>
