@@ -32,5 +32,7 @@
     <string name="game_title">Hra – %1$s</string>
     <string name="game_placeholder">Tady bude herní plocha.\nPředvyplněných čísel: %1$d</string>
 
+    <string name="game_erase">Smazat</string>
+
     <string name="navigate_back">Zpět</string>
 </resources>

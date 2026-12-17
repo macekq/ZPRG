@@ -32,5 +32,7 @@
     <string name="game_title">Game – %1$s</string>
     <string name="game_placeholder">The game board will be here.\nPre-filled numbers: %1$d</string>
 
+    <string name="game_erase">Erase</string>
+
     <string name="navigate_back">Back</string>
 </resources>

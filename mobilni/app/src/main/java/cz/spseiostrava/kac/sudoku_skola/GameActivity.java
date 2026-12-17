@@ -1,13 +1,17 @@
 package cz.spseiostrava.kac.sudoku_skola;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.GridLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -23,7 +27,21 @@ public class GameActivity extends AppCompatActivity {
     static final int VELIKOST = 9;
     static final int BARVA_VYBRANE = Color.rgb(220, 220, 220); //svetle seda
 
-    TextView vybrana; //prave vybrana bunka
+    //stav hry, 81 znaku po radcich: [0][0] je pozice 0, [0][8] pozice 8, [1][0] pozice 9...
+    //0 = prazdna bunka, 1-9 = cislo
+    String deska = "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000"
+                 + "000000000";
+
+    Bunka vybrana; //prave vybrana bunka
+    LinearLayout numberPad; //tlacitka 1-9 a mazani
+    TextView deskaText; //vypis desky nad mrizkou
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,9 +65,18 @@ public class GameActivity extends AppCompatActivity {
             toolbar.setTitle(getString(R.string.game_title, getString(difficulty.labelRes)));
             toolbar.setNavigationOnClickListener(v -> finish());
 
+        //vypis desky
+        deskaText = findViewById(R.id.deskaText);
+        UpdateDeskaText();
+
         //mrizka
         GridLayout grid = findViewById(R.id.grid);
         CreateGrid(grid);
+
+        //cisla
+        numberPad = findViewById(R.id.numberPad);
+        CreateNumberPad(numberPad);
+        UpdateNumberPad();
     }
 
     void CreateGrid(GridLayout grid)
@@ -60,24 +87,28 @@ public class GameActivity extends AppCompatActivity {
         //vnejsi okraj stejne tlusty jako mezi bloky
         grid.setPadding(tlusta, tlusta, tlusta, tlusta);
 
+        //mrizka se musi vejit na sirku i na vysku (toolbar, cisla a systemove listy)
         int sirkaDispleje = getResources().getDisplayMetrics().widthPixels;
-        int volno = sirkaDispleje - Dp(32) - 2 * grid.getPaddingLeft() - 6 * tenka - 2 * tlusta;
+        int vyskaDispleje = getResources().getDisplayMetrics().heightPixels;
+        int strana = Math.min(sirkaDispleje - Dp(32), vyskaDispleje - Dp(440)); //440 = 300 + vypis desky
+        int volno = strana - 2 * grid.getPaddingLeft() - 6 * tenka - 2 * tlusta;
         int velikostBunky = volno / VELIKOST;
 
         for(int radek = 0; radek < VELIKOST; radek++)
         {
             for(int sloupec = 0; sloupec < VELIKOST; sloupec++)
             {
-                TextView cell = Cell(radek, sloupec, velikostBunky, tenka, tlusta);
+                Bunka cell = Cell(radek, sloupec, velikostBunky, tenka, tlusta);
                     cell.setOnClickListener(v -> SelectCell(cell));
                 grid.addView(cell);
             }
         }
     }
 
-    TextView Cell(int radek, int sloupec, int velikost, int tenka, int tlusta)
+    Bunka Cell(int radek, int sloupec, int velikost, int tenka, int tlusta)
     {
-        TextView cell = new TextView(this);
+        Bunka cell = new Bunka(this, radek, sloupec);
+            cell.setText(CisloText(deska.charAt(cell.Index())));
             cell.setBackgroundColor(Color.WHITE);
             cell.setTextColor(Color.BLACK);
             cell.setGravity(Gravity.CENTER);
@@ -98,17 +129,156 @@ public class GameActivity extends AppCompatActivity {
         return cell;
     }
 
-    void SelectCell(TextView cell)
+    void SelectCell(Bunka cell)
     {
         if(vybrana != null) vybrana.setBackgroundColor(Color.WHITE);
 
         vybrana = cell;
         vybrana.setBackgroundColor(BARVA_VYBRANE);
+        UpdateNumberPad();
+    }
+
+    void CreateNumberPad(LinearLayout numberPad)
+    {
+        //dva radky po peti, aby byla tlacitka dost velka na prst
+        LinearLayout horniRow = NumberRow();
+        LinearLayout dolniRow = NumberRow();
+
+        //ctvercova tlacitka, pet na radek, nejvic 64dp
+        int sirkaDispleje = getResources().getDisplayMetrics().widthPixels;
+        int velikost = Math.min((sirkaDispleje - Dp(32)) / 5 - Dp(4), Dp(64));
+
+        for(int cislo = 1; cislo <= VELIKOST; cislo++)
+        {
+            String text = String.valueOf(cislo);
+            Button numberButton = NumberButton(text, velikost);
+                numberButton.setOnClickListener(v -> EnterNumber(text));
+
+            if(cislo <= 5) horniRow.addView(numberButton);
+            else dolniRow.addView(numberButton);
+        }
+
+        //mazani
+        Button eraseButton = NumberButton("X", velikost);
+            eraseButton.setContentDescription(getString(R.string.game_erase));
+            eraseButton.setOnClickListener(v -> EraseCell());
+        dolniRow.addView(eraseButton);
+
+        numberPad.addView(horniRow);
+        numberPad.addView(dolniRow);
+    }
+
+    LinearLayout NumberRow()
+    {
+        LinearLayout numberRow = new LinearLayout(this);
+            numberRow.setOrientation(LinearLayout.HORIZONTAL);
+            numberRow.setGravity(Gravity.CENTER_HORIZONTAL);
+        return numberRow;
+    }
+
+    //cisla jdou zmacknout jen kdyz je vybrana bunka
+    void UpdateNumberPad()
+    {
+        for(int r = 0; r < numberPad.getChildCount(); r++)
+        {
+            LinearLayout numberRow = (LinearLayout) numberPad.getChildAt(r);
+            for(int i = 0; i < numberRow.getChildCount(); i++)
+            {
+                numberRow.getChildAt(i).setEnabled(vybrana != null);
+            }
+        }
+    }
+
+    Button NumberButton(String text, int velikost)
+    {
+        Button numberButton = new Button(this);
+            numberButton.setText(text);
+            numberButton.setPadding(0, 0, 0, 0);
+            numberButton.setMinWidth(0);
+            numberButton.setMinimumWidth(0);
+            numberButton.setMinHeight(0);
+            numberButton.setMinimumHeight(0);
+
+        //ctverec
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(velikost, velikost);
+            params.setMargins(Dp(2), Dp(2), Dp(2), Dp(2));
+        numberButton.setLayoutParams(params);
+        return numberButton;
+    }
+
+    //zapise cislo do vybrane bunky
+    void EnterNumber(String cislo)
+    {
+        if(vybrana == null) return;
+
+        SetCislo(vybrana, cislo.charAt(0));
+        vybrana.setBackgroundColor(Color.WHITE);
+        vybrana = null;
+        UpdateNumberPad();
+    }
+
+    //vymaze vybranou bunku a zrusi vyber
+    void EraseCell()
+    {
+        if(vybrana == null) return;
+
+        SetCislo(vybrana, '0');
+        vybrana.setBackgroundColor(Color.WHITE);
+        vybrana = null;
+        UpdateNumberPad();
+    }
+
+    //zapise cislo do desky i do bunky, '0' bunku vyprazdni
+    void SetCislo(Bunka cell, char cislo)
+    {
+        int index = cell.Index();
+        deska = deska.substring(0, index) + cislo + deska.substring(index + 1);
+        cell.setText(CisloText(cislo));
+        UpdateDeskaText();
+    }
+
+    //vypise desku po radcich, 9 znaku na radek
+    void UpdateDeskaText()
+    {
+        StringBuilder text = new StringBuilder();
+        for(int radek = 0; radek < VELIKOST; radek++)
+        {
+            if(radek > 0) text.append('\n');
+            text.append(deska, radek * VELIKOST, (radek + 1) * VELIKOST);
+        }
+        deskaText.setText(text);
+    }
+
+    //'0' se zobrazi jako prazdna bunka
+    String CisloText(char cislo)
+    {
+        if(cislo == '0') return "";
+        else return String.valueOf(cislo);
     }
 
     //prevod dp na pixely
     int Dp(int hodnota)
     {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, hodnota, getResources().getDisplayMetrics()));
+    }
+
+    //bunka mrizky, ktera vi, kde v mrizce lezi
+    static class Bunka extends AppCompatTextView
+    {
+        int radek;
+        int sloupec;
+
+        Bunka(Context context, int radek, int sloupec)
+        {
+            super(context);
+            this.radek = radek;
+            this.sloupec = sloupec;
+        }
+
+        //pozice v retezci deska
+        int Index()
+        {
+            return radek * VELIKOST + sloupec;
+        }
     }
 }

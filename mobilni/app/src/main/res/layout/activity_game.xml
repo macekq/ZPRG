@@ -16,18 +16,39 @@
         app:navigationIcon="?attr/homeAsUpIndicator" />
 
     <!-- Herní plocha sudoku -->
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <!-- Výpis řetězce desky 9x9, pro kontrolu -->
+        <TextView
+            android:id="@+id/deskaText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.3"
+            android:textSize="11sp" />
 
         <GridLayout
             android:id="@+id/grid"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
             android:background="#000000"
             android:columnCount="9"
             android:rowCount="9" />
-    </FrameLayout>
+
+        <!-- Tlačítka 1–9 a mazání, dva řádky -->
+        <LinearLayout
+            android:id="@+id/numberPad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+    </LinearLayout>
 </LinearLayout>
