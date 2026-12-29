@@ -66,7 +66,7 @@ public class MainActivity extends AppCompatActivity {
         if (photo != null) {
             avatar.setImageBitmap(photo);
         } else {
-            avatar.setImageResource(R.drawable.ic_person);
+            avatar.setImageResource(R.drawable.default_avatar);
         }
     }
 
@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static int buttonIdFor(Difficulty d) {
         switch (d) {
+            case SUPER_EZ: return R.id.btnSuperEz;
             case MEDIUM: return R.id.btnMedium;
             case HARD: return R.id.btnHard;
             default: return R.id.btnEasy;
@@ -83,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static Difficulty difficultyFor(int buttonId) {
+        if (buttonId == R.id.btnSuperEz) return Difficulty.SUPER_EZ;
         if (buttonId == R.id.btnMedium) return Difficulty.MEDIUM;
         if (buttonId == R.id.btnHard) return Difficulty.HARD;
         return Difficulty.EASY;

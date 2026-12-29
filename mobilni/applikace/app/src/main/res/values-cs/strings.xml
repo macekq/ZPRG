@@ -11,6 +11,7 @@
     <string name="home_avatar_description">Profilová fotka, otevře nastavení</string>
 
     <!-- Obtížnost -->
+    <string name="difficulty_super_ez">Super ez</string>
     <string name="difficulty_easy">Lehká</string>
     <string name="difficulty_medium">Střední</string>
     <string name="difficulty_hard">Těžká</string>
@@ -33,6 +34,10 @@
     <string name="game_placeholder">Tady bude herní plocha.\nPředvyplněných čísel: %1$d</string>
 
     <string name="game_erase">Smazat</string>
+    <string name="game_win_title">Vyřešeno!</string>
+    <string name="game_win_message">Gratulujeme, sudoku je správně.</string>
+    <string name="game_win_menu">Zpět do menu</string>
+    <string name="game_wrong">Někde je chyba, zkus ji najít.</string>
 
     <string name="navigate_back">Zpět</string>
 </resources>

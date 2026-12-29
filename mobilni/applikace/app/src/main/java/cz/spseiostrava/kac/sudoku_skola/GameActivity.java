@@ -1,14 +1,17 @@
 package cz.spseiostrava.kac.sudoku_skola;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatTextView;
@@ -18,6 +21,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** Herní obrazovka – mřížka sudoku, dostane zvolenou obtížnost. */
 public class GameActivity extends AppCompatActivity {
@@ -26,6 +30,7 @@ public class GameActivity extends AppCompatActivity {
 
     static final int VELIKOST = 9;
     static final int BARVA_VYBRANE = Color.rgb(220, 220, 220); //svetle seda
+    static final int BARVA_HRACE = Color.rgb(25, 90, 210); //modra, cisla doplnena hracem
 
     //stav hry, 81 znaku po radcich: [0][0] je pozice 0, [0][8] pozice 8, [1][0] pozice 9...
     //0 = prazdna bunka, 1-9 = cislo
@@ -39,9 +44,9 @@ public class GameActivity extends AppCompatActivity {
                  + "000000000"
                  + "000000000";
 
+    Sudoku sudoku; //vygenerovane reseni a zadani
     Bunka vybrana; //prave vybrana bunka
     LinearLayout numberPad; //tlacitka 1-9 a mazani
-    TextView deskaText; //vypis desky nad mrizkou
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,14 +65,24 @@ public class GameActivity extends AppCompatActivity {
         //obtiznost
         Difficulty difficulty = Difficulty.fromName(getIntent().getStringExtra(EXTRA_DIFFICULTY));
 
+        //vygenerovani sudoku a prepis zadani do desky, uroven: -2-super ez 0-easy 1-medium 2-hard
+        sudoku = new Sudoku(difficulty.uroven);
+        StringBuilder zadani = new StringBuilder();
+        for(int[] radek : sudoku.userView)
+        {
+            for(int cislo : radek) zadani.append(cislo);
+        }
+        deska = zadani.toString();
+
         //toolbar
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
             toolbar.setTitle(getString(R.string.game_title, getString(difficulty.labelRes)));
             toolbar.setNavigationOnClickListener(v -> finish());
 
-        //vypis desky
-        deskaText = findViewById(R.id.deskaText);
-        UpdateDeskaText();
+        //profilova fotka hrace, bez vlastni fotky zustane vychozi z layoutu
+        ImageView avatar = findViewById(R.id.avatar);
+        Bitmap fotka = new UserPrefs(this).loadAvatar();
+        if(fotka != null) avatar.setImageBitmap(fotka);
 
         //mrizka
         GridLayout grid = findViewById(R.id.grid);
@@ -90,7 +105,7 @@ public class GameActivity extends AppCompatActivity {
         //mrizka se musi vejit na sirku i na vysku (toolbar, cisla a systemove listy)
         int sirkaDispleje = getResources().getDisplayMetrics().widthPixels;
         int vyskaDispleje = getResources().getDisplayMetrics().heightPixels;
-        int strana = Math.min(sirkaDispleje - Dp(32), vyskaDispleje - Dp(440)); //440 = 300 + vypis desky
+        int strana = Math.min(sirkaDispleje - Dp(32), vyskaDispleje - Dp(440)); //440 = 300 + profilova fotka
         int volno = strana - 2 * grid.getPaddingLeft() - 6 * tenka - 2 * tlusta;
         int velikostBunky = volno / VELIKOST;
 
@@ -99,7 +114,15 @@ public class GameActivity extends AppCompatActivity {
             for(int sloupec = 0; sloupec < VELIKOST; sloupec++)
             {
                 Bunka cell = Cell(radek, sloupec, velikostBunky, tenka, tlusta);
+
+                //cisla ze zadani jsou zamcena (nejdou vybrat) a tucna, cisla hrace modra
+                if(sudoku.castecnaSudoku[radek][sloupec] == 0)
+                {
+                    cell.setTextColor(BARVA_HRACE);
                     cell.setOnClickListener(v -> SelectCell(cell));
+                }
+                else cell.setTypeface(Typeface.DEFAULT_BOLD);
+
                 grid.addView(cell);
             }
         }
@@ -215,6 +238,23 @@ public class GameActivity extends AppCompatActivity {
         vybrana.setBackgroundColor(Color.WHITE);
         vybrana = null;
         UpdateNumberPad();
+        CheckWin();
+    }
+
+    //po vyplneni cele desky zkontroluje reseni
+    void CheckWin()
+    {
+        if(deska.indexOf('0') != -1) return; //jeste neni vyplneno
+
+        if(sudoku.spravneVypneno())
+        {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.game_win_title)
+                    .setMessage(R.string.game_win_message)
+                    .setPositiveButton(R.string.game_win_menu, (dialog, which) -> finish())
+                    .show();
+        }
+        else Toast.makeText(this, R.string.game_wrong, Toast.LENGTH_LONG).show();
     }
 
     //vymaze vybranou bunku a zrusi vyber
@@ -228,25 +268,13 @@ public class GameActivity extends AppCompatActivity {
         UpdateNumberPad();
     }
 
-    //zapise cislo do desky i do bunky, '0' bunku vyprazdni
+    //zapise cislo do desky, do sudoku i do bunky, '0' bunku vyprazdni
     void SetCislo(Bunka cell, char cislo)
     {
         int index = cell.Index();
         deska = deska.substring(0, index) + cislo + deska.substring(index + 1);
+        sudoku.userView[cell.radek][cell.sloupec] = cislo - '0';
         cell.setText(CisloText(cislo));
-        UpdateDeskaText();
-    }
-
-    //vypise desku po radcich, 9 znaku na radek
-    void UpdateDeskaText()
-    {
-        StringBuilder text = new StringBuilder();
-        for(int radek = 0; radek < VELIKOST; radek++)
-        {
-            if(radek > 0) text.append('\n');
-            text.append(deska, radek * VELIKOST, (radek + 1) * VELIKOST);
-        }
-        deskaText.setText(text);
     }
 
     //'0' se zobrazi jako prazdna bunka

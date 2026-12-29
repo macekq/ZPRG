@@ -45,7 +45,7 @@
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Sudoku.Circle"
-                app:srcCompat="@drawable/ic_person" />
+                app:srcCompat="@drawable/default_avatar" />
 
             <LinearLayout
                 android:layout_width="wrap_content"

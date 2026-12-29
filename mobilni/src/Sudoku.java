@@ -47,7 +47,7 @@ public class Sudoku {
 
         this.castecnaSudoku = this.SUDOKU;
 
-        this.removeBasedOnDifficulty(0);
+        this.removeBasedOnDifficulty(4);
         this.printPole(this.castecnaSudoku);
     }
     //vyplnovani prazneho pole moznym resenim:

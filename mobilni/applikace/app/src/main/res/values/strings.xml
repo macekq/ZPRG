@@ -11,6 +11,7 @@
     <string name="home_avatar_description">Profile picture, opens settings</string>
 
     <!-- Difficulty -->
+    <string name="difficulty_super_ez">Super ez</string>
     <string name="difficulty_easy">Easy</string>
     <string name="difficulty_medium">Medium</string>
     <string name="difficulty_hard">Hard</string>
@@ -33,6 +34,10 @@
     <string name="game_placeholder">The game board will be here.\nPre-filled numbers: %1$d</string>
 
     <string name="game_erase">Erase</string>
+    <string name="game_win_title">Solved!</string>
+    <string name="game_win_message">Congratulations, the sudoku is correct.</string>
+    <string name="game_win_menu">Back to menu</string>
+    <string name="game_wrong">There is a mistake somewhere, try to find it.</string>
 
     <string name="navigate_back">Back</string>
 </resources>

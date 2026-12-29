@@ -105,7 +105,7 @@ public class SettingsActivity extends AppCompatActivity {
         if (photo != null) {
             avatar.setImageBitmap(photo);
         } else {
-            avatar.setImageResource(R.drawable.ic_person);
+            avatar.setImageResource(R.drawable.default_avatar);
         }
         findViewById(R.id.btnRemovePhoto).setEnabled(photo != null);
     }
