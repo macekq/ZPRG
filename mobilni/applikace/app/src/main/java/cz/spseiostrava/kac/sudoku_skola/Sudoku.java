@@ -41,14 +41,13 @@ public class Sudoku {
 
         this.vypln(0);
 
-        //kopie po radcich, aby mazani policek neprepsalo reseni v SUDOKU
         for(int y = 0; y<9; y++) this.castecnaSudoku[y] = this.SUDOKU[y].clone();
 
         this.removeBasedOnDifficulty(difficulty);
 
-        //hrac zacina s castecne vyplnenou deskou
         for(int y = 0; y<9; y++) this.userView[y] = this.castecnaSudoku[y].clone();
     }
+
     //vyplnovani prazneho pole moznym resenim:
     //================================================================
     public boolean vypln(int pozice) {
